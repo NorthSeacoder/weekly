@@ -13,10 +13,18 @@ interface AIProcessorData {
     baseURL: string;
 }
 
+// 定义输出类型接口
+interface AnalysisOutput {
+    title: string;
+    tags: string[];
+    category: string;
+    summary: string;
+}
+
 export class AIProcessor {
     private apiKey: string;
     private model: ChatOpenAI;
-    private outputParser: StructuredOutputParser;
+    private outputParser: StructuredOutputParser<AnalysisOutput>;
 
     constructor(apiKey: string) {
         this.apiKey = apiKey;
@@ -29,7 +37,8 @@ export class AIProcessor {
             }
         });
 
-        this.outputParser = StructuredOutputParser.fromZodSchema(
+        // 使用泛型参数指定输出类型
+        this.outputParser = StructuredOutputParser.fromZodSchema<AnalysisOutput>(
             z.object({
                 title: z.string().min(2).max(20),
                 tags: z.array(z.string()).min(3).max(5),
@@ -39,12 +48,7 @@ export class AIProcessor {
         );
     }
 
-    async analyze(content: string): Promise<{
-        title: string;
-        tags: string[];
-        category: string;
-        summary: string;
-    }> {
+    async analyze(content: string): Promise<AnalysisOutput> {
         const formatInstructions = this.outputParser.getFormatInstructions();
 
         const promptTemplate = new PromptTemplate({
@@ -66,7 +70,9 @@ export class AIProcessor {
 
         try {
             const chain = promptTemplate.pipe(this.model).pipe(this.outputParser);
-            return await chain.invoke({content});
+            const result = await chain.invoke({content});
+            // 使用类型断言确保返回类型符合 AnalysisOutput
+            return result as AnalysisOutput;
         } catch (error) {
             console.error('AI 分析失败:', error);
             return {
