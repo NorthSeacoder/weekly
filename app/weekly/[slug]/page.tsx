@@ -78,11 +78,11 @@ export default async function WeeklyDetailsPage({ params }: Props) {
   const { content, title,date } = post;
   console.log('WeeklyDetailsPage',postIndex,post)
   return (
-    <div className="flex flex-row w-full pt-12">
-      <aside className="hidden md:block md:w-1/5 pl-6 max-h-[100vh] h-full overflow-auto sticky top-0 left-0">
+    <div className="flex flex-row w-full pt-0">
+      <aside className="hidden md:block md:w-1/5 pl-6 max-h-[90vh] h-full overflow-auto sticky top-16 left-0 mt-6">
         <WeeklyList isSide posts={posts} />
       </aside>
-      <div className="w-full md:w-3/5 px-6">
+      <div className="w-full md:w-3/5 px-2 md:px-12">
         <article id={`article`}>
           <h1>{title}</h1>
           <MDXRemote
@@ -93,38 +93,29 @@ export default async function WeeklyDetailsPage({ params }: Props) {
         </article>
         <Separator className="my-12 bg-gray-600" />
         <div className="flex justify-between">
-          <div>发布时间：{dayjs(date).format("YYYY-MM-DD")}</div>
-          <div className="flex gap-2 flex-col sm:flex-row">
+          <div className="flex gap-2 flex-col lg:flex-row">
+            <div>发布时间：{dayjs(date).format("YYYY-MM-DD")}</div>
+          </div>
+          <div className="flex gap-2 flex-col lg:flex-row">
             {prevPost ? (
-              <Link href={prevPost.slug} className="link-underline">
+              <Link href={prevPost.slug} className="link-underline" title="上一篇">
                 上一篇
               </Link>
-            ) : (
-              <></>
-            )}
+            ) : null}
             {nextPost ? (
-              <Link href={nextPost.slug} className="link-underline">
+              <Link href={nextPost.slug} className="link-underline" title="下一篇">
                 下一篇
               </Link>
-            ) : (
-              <></>
-            )}
-            <Link href="/" className="link-underline">
-              去首页
-            </Link>
-            <Link
-              href="https://twitter.com/weijunext/"
-              target="_blank"
-              rel="noopener noreferrer nofollow"
-              className="link-underline"
-            >
-              Twitter/X
-            </Link>
+            ) : null}
+            <Link href="/" className="link-underline" title="去首页">去首页</Link>
+            <Link href="/rss.xml" className="link-underline" title="RSS">RSS</Link>
           </div>
         </div>
-        <Comments />
+        <div className="mt-16">
+          <Comments />
+        </div>
       </div>
-      <div className="hidden md:flex flex-col justify-start md:w-1/5 pr-6">
+      <div className="hidden lg:flex flex-col justify-start lg:w-1/5 pr-6">
         <TOC />
       </div>
     </div>
