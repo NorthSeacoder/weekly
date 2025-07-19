@@ -43,9 +43,15 @@ export const GET: APIRoute = async ({ request, url }) => {
       });
     }
 
+    // 获取内容标签
+    const tags = await ContentService.getContentTags(parseInt(contentId));
+
     return new Response(JSON.stringify({ 
       success: true,
-      data: content
+      data: {
+        ...content,
+        tags: tags.map(tag => tag.name)
+      }
     }), {
       status: 200,
       headers: { 'Content-Type': 'application/json' }
